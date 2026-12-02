@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SamOS 31 update</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* VOICE: droog-grappig, zoals een systeemupdate die zichzelf iets te serieus neemt
+   IDEA: het installatiescherm van een besturingssysteem, maar dan voor een mens
+   PICTURE: Sam als app-icoon met feesthoedje, groot boven een live installatielog
+   COLOUR and TYPE: diep petrol, koraal voor fouten, zonnegeel voor feest; Manrope + een vleugje mono voor de log
+   LAYOUT: één gecentreerde kolom die van updatemelding naar installatie naar release notes gaat */
+:root{color-scheme:light dark;
+--bg:light-dark(#eef3f1,#0b1a1d);--bg2:light-dark(#ffffff,#112529);--ink:light-dark(#10282c,#e8f2ef);
+--mute:light-dark(#5a6f72,#8fa7a8);--line:light-dark(#d5e0dd,#1f3a3f);
+--ok:light-dark(#11865a,#3ddc97);--bad:light-dark(#d23f22,#ff6b4a);--sun:#ffd23f;--acc:light-dark(#0f6e74,#4fd1c5)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;background:radial-gradient(60% 45% at 50% 0%,light-dark(#cfe7e2,#14393d) 0%,transparent 70%)}
+main{position:relative;max-width:720px;margin:0 auto;padding:clamp(28px,6vw,72px) max(5vw,16px) 64px}
+.screen{display:none;animation:in .5s ease both}.screen.on{display:block}
+@keyframes in{from{opacity:0;transform:translateY(12px)}}
+.icon{width:132px;height:132px;margin:0 auto 22px;display:block;filter:drop-shadow(0 14px 30px rgba(0,0,0,.28))}
+.center{text-align:center}
+h1{font-size:clamp(30px,6vw,46px);line-height:1.05;margin:0 0 10px;font-weight:800;text-wrap:balance;letter-spacing:-.02em}
+h2{font-size:22px;margin:0 0 12px;font-weight:800}
+.sub{color:var(--mute);font-size:17px;margin:0 auto 26px;max-width:34em;text-wrap:pretty}
+.ver{display:inline-flex;align-items:center;gap:10px;font-weight:700;font-size:18px;background:var(--bg2);border:1px solid var(--line);padding:8px 16px;border-radius:999px;margin-bottom:22px}
+.ver s{color:var(--mute);text-decoration-thickness:2px}
+.ver b{color:var(--acc)}
+.card{background:var(--bg2);border:1px solid var(--line);border-radius:20px;padding:clamp(18px,4vw,28px);box-shadow:0 20px 50px -30px rgba(0,0,0,.5)}
+.meta{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:0 0 24px;text-align:left}
+.meta div{background:var(--bg);border-radius:12px;padding:12px 14px}
+.meta dt{font-size:13px;color:var(--mute)}.meta dd{margin:2px 0 0;font-weight:700;font-size:15px}
+.btns{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
+button{font:inherit;font-weight:700;font-size:16px;min-height:48px;padding:0 24px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;transition:transform .15s}
+button:hover{transform:translateY(-1px)}button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+button.pri{background:var(--acc);border-color:var(--acc);color:light-dark(#fff,#062226)}
+.big{display:flex;align-items:center;justify-content:center;gap:16px;width:min(100%,440px);min-height:84px;margin:0 auto;padding:14px 28px;border:0;border-radius:20px;background:var(--acc);color:light-dark(#fff,#062226);font-size:clamp(20px,4.5vw,24px);font-weight:800;text-align:left;box-shadow:0 18px 40px -16px var(--acc);animation:pulse 2.2s ease-in-out infinite}
+.big svg{width:34px;height:34px;flex:none}
+.big small{display:block;font-size:15px;font-weight:600;opacity:.8}
+.big:hover{transform:translateY(-2px) scale(1.02)}
+@keyframes pulse{0%,100%{box-shadow:0 18px 40px -16px var(--acc),0 0 0 0 color-mix(in srgb,var(--acc) 50%,transparent)}50%{box-shadow:0 18px 40px -16px var(--acc),0 0 0 14px transparent}}
+button.link{background:none;border:0;color:var(--mute);font-weight:600;font-size:15px;text-decoration:underline;text-underline-offset:3px;margin-top:14px}
+#s-intro .meta{margin:28px 0 0}
+.toast{min-height:24px;margin-top:6px;color:var(--bad);font-weight:600;font-size:15px}
+/* install */
+.ihead{display:flex;align-items:center;gap:18px;margin-bottom:22px}
+.ihead svg.icon{width:72px;height:72px;margin:0;flex:none}
+.ihead h1{font-size:clamp(24px,4.6vw,34px);margin:0 0 4px}
+.ihead p{margin:0;color:var(--mute)}
+.bar{height:12px;border-radius:99px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--acc),var(--sun));border-radius:inherit;transition:width .6s ease}
+.prog{display:flex;justify-content:space-between;gap:12px;font-size:14px;color:var(--mute);margin:10px 0 4px;flex-wrap:wrap}
+.prog b{color:var(--ink);font-variant-numeric:tabular-nums}
+.warn{font-size:14px;color:var(--mute);margin:0 0 20px}
+ol{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+li.step{display:grid;grid-template-columns:36px minmax(0,1fr) auto;gap:4px 14px;align-items:start;background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:14px 16px;animation:in .35s ease both}
+.st{width:36px;height:36px;grid-row:span 2}
+.st svg{width:36px;height:36px;display:block}
+.spin{animation:sp .8s linear infinite;transform-origin:50% 50%}
+@keyframes sp{to{transform:rotate(360deg)}}
+.pop{animation:pop .35s cubic-bezier(.3,1.6,.5,1) both}@keyframes pop{from{transform:scale(.3);opacity:0}}
+.ttl{font-weight:800;font-size:17px;line-height:1.3}
+.tag{font-size:13px;font-weight:700;padding:3px 10px;border-radius:99px;white-space:nowrap;background:var(--line);color:var(--mute)}
+.tag.ok{background:color-mix(in srgb,var(--ok) 16%,transparent);color:var(--ok)}
+.tag.bad{background:color-mix(in srgb,var(--bad) 16%,transparent);color:var(--bad)}
+.msg{grid-column:2/4;color:var(--mute);font-size:15px;font-family:"JetBrains Mono",ui-monospace,monospace;line-height:1.5}
+li.bad .msg{color:var(--bad)}
+.caret::after{content:"▍";animation:bl 1s steps(1) infinite}@keyframes bl{50%{opacity:0}}
+.sum{margin-top:22px;text-align:center}
+.sum p{color:var(--mute);margin:0 0 16px}
+/* notes */
+.notes .card{margin-bottom:16px}
+.notes ul{margin:0;padding:0;list-style:none;display:grid;gap:10px}
+.notes li{display:grid;grid-template-columns:26px minmax(0,1fr);gap:10px}
+.notes li::before{content:"";width:10px;height:10px;border-radius:3px;margin-top:8px;background:var(--k,var(--acc))}
+.nn{--k:var(--ok)}.fx{--k:var(--acc)}.kp{--k:var(--bad)}
+.thanks{background:var(--acc);color:light-dark(#fff,#062226);border:0;text-align:center}
+.thanks h2{font-size:clamp(24px,4.5vw,32px)}
+.thanks p{margin:0 auto 12px;max-width:34em;font-size:17px}
+.sig{font-weight:800;font-size:20px;margin-top:8px}
+.foot{text-align:center;margin-top:20px}
+canvas#cf{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:9}
+@media(max-width:600px){.meta{grid-template-columns:1fr}.ihead{flex-direction:column;text-align:center}li.step{grid-template-columns:32px minmax(0,1fr)}.tag{grid-column:2;justify-self:start;grid-row:2}.msg{grid-column:1/3;margin-top:6px}.st{grid-row:span 1}}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01s!important;transition:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+ <defs>
+  <linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4fd1c5"/><stop offset="1" stop-color="#0f6e74"/></linearGradient>
+  <clipPath id="hatc"><path d="M60 2 L74 31 Q60 35 46 31Z"/></clipPath>
+  <symbol id="sam" viewBox="0 0 120 120">
+   <clipPath id="facec"><ellipse cx="60" cy="59" rx="21.5" ry="28"/></clipPath>
+   <rect x="2" y="2" width="116" height="116" rx="28" fill="#2a9d94"/>
+   <path d="M28 118 Q30 90 60 88 Q90 90 92 118Z" fill="#ff6b4a"/>
+   <rect x="53" y="78" width="14" height="14" rx="5" fill="#e8b48f"/>
+   <ellipse cx="38.5" cy="60" rx="4.5" ry="7" fill="#eab995"/><ellipse cx="81.5" cy="60" rx="4.5" ry="7" fill="#eab995"/>
+   <ellipse cx="60" cy="59" rx="21.5" ry="28" fill="#f6d0ae"/>
+   <path clip-path="url(#facec)" d="M36 60 Q37 96 60 96 Q83 96 84 60 Q78 74 70 72 Q60 69 50 72 Q42 74 36 60Z" fill="#6b4330" opacity=".45"/>
+   <path d="M52 74 Q60 80 68 74" stroke="#a4483a" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+   <circle cx="52" cy="58" r="3" fill="#10282c"/><circle cx="68" cy="58" r="3" fill="#10282c"/>
+   <circle cx="53" cy="57" r="1" fill="#fff"/><circle cx="69" cy="57" r="1" fill="#fff"/>
+   <path d="M47.5 50.5 q4.5 -2.5 8.5 0 M64 50.5 q4.5 -2.5 8.5 0" stroke="#5a3826" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+   <path d="M38 57 Q35 29 60 28 Q85 29 82 54 Q80 43 72 39 Q61 45 45 47 Q40 50 38 57Z" fill="#6b4330"/>
+   <g transform="rotate(16 60 32)"><path d="M60 2 L74 30 Q60 35 46 30Z" fill="#ffd23f"/><path d="M54 18 L66 16 M51 25 L70 23" stroke="#ff6b4a" stroke-width="3"/><circle cx="60" cy="3" r="5" fill="#ff6b4a"/></g>
+   <circle cx="98" cy="98" r="15" fill="#ffd23f" stroke="#0b1a1d" stroke-width="2"/>
+   <text x="98" y="104" text-anchor="middle" font-family="Manrope,sans-serif" font-weight="800" font-size="16" fill="#0b1a1d">31</text>
+  </symbol>
+  <symbol id="sam-vorige" viewBox="0 0 120 120">
+   <rect x="2" y="2" width="116" height="116" rx="28" fill="#ffcf63"/>
+   <circle cx="22" cy="36" r="2.2" fill="#3bb3b0"/><circle cx="96" cy="22" r="1.8" fill="#fff"/><circle cx="19" cy="62" r="2" fill="#ef6b5b"/><circle cx="101" cy="52" r="2" fill="#fff"/><circle cx="94" cy="76" r="2" fill="#3bb3b0"/>
+   <path d="M93 34 l1.6 4 4 1.6 -4 1.6 -1.6 4 -1.6 -4 -4 -1.6 4 -1.6Z" fill="#ef6b5b"/><path d="M24 84 l1.3 3.2 3.2 1.3 -3.2 1.3 -1.3 3.2 -1.3 -3.2 -3.2 -1.3 3.2 -1.3Z" fill="#fff"/>
+   <path d="M14 118 Q16 97 38 91 Q49 88 60 92 Q71 88 82 91 Q104 97 106 118Z" fill="#3a3d43"/>
+   <path d="M30 104 Q32 110 31 118 M90 104 Q88 110 89 118" stroke="#2c2e33" stroke-width="1.4" fill="none"/>
+   <rect x="52.5" y="76" width="15" height="16" rx="6" fill="#ebb792"/>
+   <path d="M52.5 82 Q60 87 67.5 82 V86 Q60 90 52.5 86Z" fill="#d99f7c"/>
+   <path d="M46 89.5 Q60 98 74 89.5" stroke="#2c2e33" stroke-width="4.4" fill="none" stroke-linecap="round"/>
+   <ellipse cx="40.5" cy="60" rx="4.6" ry="7" fill="#eab48f"/><ellipse cx="79.5" cy="60" rx="4.6" ry="7" fill="#eab48f"/>
+   <path d="M41 51 Q41 33 60 33 Q79 33 79 51 Q80 71 72 81 Q66 88 60 88 Q54 88 48 81 Q40 71 41 51Z" fill="#f7d1b0"/>
+   <path d="M42 62 Q44 79 50 84 Q55 89 60 89 Q65 89 70 84 Q76 79 78 62 Q77 71 72 74.5 Q66 72.5 60 73 Q54 72.5 48 74.5 Q43 71 42 62Z" fill="#8a5a3a" opacity=".36"/>
+   <path d="M55.5 81.5 Q60 84 64.5 81.5 Q63.5 86.5 60 87 Q56.5 86.5 55.5 81.5Z" fill="#7a4e30" opacity=".28"/>
+   <path d="M51 72 Q55 69 60 70.3 Q65 69 69 72 Q65 71.2 60 72.4 Q55 71.2 51 72Z" fill="#7a4e30" opacity=".45"/>
+   <path d="M53.5 75.2 Q60 77 66.5 75.2 Q64.5 79.2 60 79.3 Q55.5 79.2 53.5 75.2Z" fill="#fff" stroke="#b25a50" stroke-width="1.2" stroke-linejoin="round"/>
+   <path d="M52.6 74.6 Q53 75.6 53.8 75.6 M67.4 74.6 Q67 75.6 66.2 75.6" stroke="#c97a68" stroke-width=".9" fill="none" stroke-linecap="round"/>
+   <path d="M59.5 57 Q57.8 64 58.3 66 Q60.5 67.5 62.8 65.8" stroke="#d99f7c" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+   <circle cx="47" cy="67" r="3.6" fill="#ff8f7a" opacity=".14"/><circle cx="73" cy="67" r="3.6" fill="#ff8f7a" opacity=".14"/>
+   <ellipse cx="52" cy="57.7" rx="3.6" ry="2.2" fill="#fff"/><ellipse cx="68" cy="57.7" rx="3.6" ry="2.2" fill="#fff"/><path d="M48.3 56.8 Q52 54.6 55.7 56.8 M64.3 56.8 Q68 54.6 71.7 56.8" stroke="#6b4329" stroke-width="1" fill="none" stroke-linecap="round"/>
+   <circle cx="52.2" cy="57.6" r="1.9" fill="#6f96a8"/><circle cx="68.2" cy="57.6" r="1.9" fill="#6f96a8"/>
+   <circle cx="52.2" cy="57.6" r="1" fill="#10282c"/><circle cx="68.2" cy="57.6" r="1" fill="#10282c"/>
+   <circle cx="52.9" cy="56.9" r=".55" fill="#fff"/><circle cx="68.9" cy="56.9" r=".55" fill="#fff"/>
+   <path d="M47 51.5 Q51.5 49 56.5 50.6 M63.5 50.6 Q68.5 49 73 51.5" stroke="#6b4329" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+   <path d="M39.5 60 Q35.5 39 46 29.5 Q55 22.5 66 24 Q79 26 83 38 Q85.5 48 80.5 60 Q80 50 78 44 Q76 40 72 38.5 Q63 37 55 41 Q47 45 43.5 52 Q41 56 39.5 60Z" fill="#7a4e30"/>
+   <path d="M73 38.5 Q61 33.5 47 45 Q54 32 69 31.5 Z" fill="#8f5f3c"/>
+   <path d="M71 30 Q59 28 48 35 M69 34 Q59 33 50 40" stroke="#5e3a22" stroke-width="1.3" fill="none" stroke-linecap="round"/>
+   <path d="M56 28 Q63 26 68 28" stroke="#a87650" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+   <g transform="translate(-9 3) rotate(-16 60 30)">
+    <g clip-path="url(#hatc)"><rect x="40" y="0" width="40" height="40" fill="#3bb3b0"/>
+     <path d="M30 8 L90 -6 L90 0 L30 14Z M30 20 L90 6 L90 12 L30 26Z M30 32 L90 18 L90 24 L30 38Z" fill="#ef5b5b"/>
+     <path d="M30 14 L90 0 L90 3 L30 17Z M30 26 L90 12 L90 15 L30 29Z" fill="#ffd23f"/></g>
+    <path d="M60 2 L74 31 Q60 35 46 31Z" fill="none" stroke="#c9483f" stroke-width=".8"/>
+    <circle cx="60" cy="2.5" r="5" fill="#f6c343"/><circle cx="58.5" cy="1.2" r="1.6" fill="#ffe08a"/>
+   </g>
+   <circle cx="98" cy="98" r="15" fill="#ef5b5b" stroke="#fff" stroke-width="2.5"/>
+   <text x="98" y="104" text-anchor="middle" font-family="Manrope,sans-serif" font-weight="800" font-size="16" fill="#fff">31</text>
+  </symbol>
+ </defs>
+</svg>
+
+<canvas id="cf"></canvas>
+<main>
+ <!-- 1. Melding -->
+ <section class="screen on center" id="s-intro">
+  <svg class="icon" role="img" aria-label="App-icoon van Sam"><use href="#sam"/></svg>
+  <div class="ver"><s>SamOS 30</s><span aria-hidden="true">→</span><b>SamOS 31</b></div>
+  <h1>Er is een update beschikbaar voor Sam</h1>
+  <p class="sub">Versie 31 bevat belangrijke verbeteringen, enkele nieuwe kwaaltjes en een verplichte muffinmodule. Deze update kan niet worden overgeslagen.</p>
+  <button class="big" id="go">
+   <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 20h16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+   <span>Update installeren<small>Sam 30 → 31</small></span>
+  </button>
+  <button class="link" id="later">Herinner me volgend jaar</button>
+  <div class="toast" id="toast" aria-live="polite"></div>
+  <dl class="meta">
+   <div><dt>Grootte</dt><dd>365 dagen</dd></div>
+   <div><dt>Uitgever</dt><dd>Mijn ouders</dd></div>
+   <div><dt>Vereist</dt><dd>Koffie, veel koffie</dd></div>
+  </dl>
+ </section>
+
+ <!-- 2. Installatie -->
+ <section class="screen" id="s-install">
+  <div class="ihead">
+   <svg class="icon" role="img" aria-label="App-icoon van Sam"><use href="#sam"/></svg>
+   <div><h1>Sam wordt bijgewerkt</h1><p>Versie 30 → 31 · Zet je smartphone niet uit. Of Sam.</p></div>
+  </div>
+  <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="bar"><i id="fill"></i></div>
+  <div class="prog"><span id="eta">Voorbereiden…</span><b id="pct">0%</b></div>
+  <p class="warn">Stap <b id="cur">0</b> van <b id="tot">0</b></p>
+  <ol id="steps" aria-live="polite"></ol>
+  <div class="sum" id="sum" hidden>
+   <h2 id="sumT"></h2>
+   <p id="sumP"></p>
+   <div class="btns"><button class="pri" id="notesBtn">Bekijk release notes</button></div>
+  </div>
+ </section>
+
+ <!-- 3. Release notes -->
+ <section class="screen notes" id="s-notes">
+  <div class="center">
+   <svg class="icon" role="img" aria-label="App-icoon van Sam"><use href="#sam"/></svg>
+   <div class="ver"><b>SamOS 31.0</b><span>· codenaam "Dertig-plus"</span></div>
+   <h1>Wat is er nieuw in Sam 31</h1>
+   <p class="sub">Release notes voor alle collega's die dagelijks met deze versie moeten samenwerken.</p>
+  </div>
+  <div class="card">
+   <h2>Nieuwe functies</h2>
+   <ul>
+    <li class="nn">Automatische zucht bij het openen van de bankapp. De oorzaak wordt niet verder onderzocht.</li>
+    <li class="nn">Ingebouwde weersvoorspelling via de knieën. Nauwkeuriger dan het KMI.</li>
+    <li class="nn">Nieuwe standaardreactie toegevoegd: "Vroeger was dat toch allemaal anders?"</li>
+    <li class="nn">De gebruiker kan nu een volledige avond plannen rond het feit dat hij morgen vroeg op moet.</li>
+   </ul>
+  </div>
+  <div class="card">
+   <h2>Opgeloste problemen</h2>
+   <ul>
+    <li class="fx">Mobiliteit geoptimaliseerd. De afstand tussen parkeerplaats en ingang wordt voortaan meegewogen.</li>
+    <li class="fx">Kater wordt nu correct gelogd: duurt voortaan twee dagen in plaats van één.</li>
+    <li class="fx">"Even snel een mailtje sturen" duurt nu officieel 45 minuten, wat eerlijker is.</li>
+   </ul>
+  </div>
+  <div class="card">
+   <h2>Bekende problemen</h2>
+   <ul>
+    <li class="kp">De zin “ik ga het rustig houden” wordt nog steeds niet ondersteund.</li>
+    <li class="kp">Nieuwe woorden uit het studentenjargon worden nog geanalyseerd. Voorlopig knikt Sam gewoon instemmend.</li>
+    <li class="kp">Muziek van na 2020 wordt soms herkend als "lawaai".</li>
+    <li class="kp">Bij het horen van “we vertrekken om negen uur” wordt 9u27 als redelijke interpretatie beschouwd.</li>
+    <li class="kp">Gezond verstand: nog steeds niet gevonden. Zoekactie loopt.</li>
+   </ul>
+  </div>
+  <div class="card thanks">
+   <h2>Bedankt aan alle gebruikers van versie 30</h2>
+   <p>Een speciale dank aan iedereen die het afgelopen jaar met veel geduld met Sam 30 heeft gewerkt: de bugs heeft gemeld, de crashes heeft opgevangen en de slechte grappen heeft doorstaan.</p>
+   <p>Bedankt voor de fijne samenwerking. Versie 31 rekent opnieuw op jullie, en jullie feedback blijft altijd welkom (bij voorkeur na de koffie).</p>
+   <p class="sig">— Sam, nu 31</p>
+  </div>
+  <div class="foot btns"><button id="again">Opnieuw installeren</button></div>
+ </section>
+</main>
+
+<script>
+{
+const steps=[
+ {t:"Back-up maken van versie 30",m:"Alle herinneringen opgeslagen. Behalve die van vrijdagavonden, daar was geen data van.",ok:true},
+ {t:"Zelfvertrouwen 3.1 geïnstalleerd",m:"Nog steeds geen idee wat ik aan het doen ben, maar ik doe het met meer overtuiging.",ok:true},
+ {t:"Nieuwe knieën installeren",m:"INSTALLATIE MISLUKT: originele exemplaren blijven kraken bij het opstaan.",ok:false},
+ {t:"Koffie-afhankelijkheid controleren",m:"Kritieke dependency gevonden. Zonder koffie start het systeem niet op.",ok:true},
+ {t:"Feestmodus upgraden",m:"Nog steeds compatibel met alcohol. Hersteltijd na gebruik is wel verdubbeld.",ok:true},
+ {t:"Wachtwoordbeheer verbeteren",m:"Nieuw wachtwoord vergeten vóór bevestiging.",ok:false},
+ {t:"Slaapmodus optimaliseren",m:"Kan nu overal en altijd in slaap vallen. Behalve wanneer het écht moet.",ok:true},
+ {t:"Uitstelgedrag optimaliseren",m:"Installatie werd uitgesteld naar een volgende versie.",ok:false},
+ {t:"Nostalgie-driver bijwerken",m:"'Vroeger was alles beter' wordt nu automatisch uitgesproken bij elke nieuwe ontwikkeling.",ok:true},
+ {t:"Gezond verstand uitbreiden",m:"Bestand niet gevonden.",ok:false},
+ {t:"Traktatie.exe klaarzetten",m:"Muffins worden gedeeld met alle collega's. Beperkte voorraad: wie eerst komt, eerst eet.",ok:true}
+];
+const busy=["Kaarsjes tellen…","Rimpels indexeren…","Levenservaring uitpakken…","Rugpijn kalibreren…","Snacks laden…","Verjaardagswensen bufferen…"];
+const etas=["Nog ongeveer 2 minuten","Nog ongeveer 7 jaar","Nog ongeveer 4 seconden","Nog ongeveer een koffiepauze","Nog ongeveer 3 minuten","Bijna klaar (echt)"];
+const rm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const $=id=>document.getElementById(id);
+const sleep=ms=>new Promise(r=>setTimeout(r,rm?Math.min(ms,250):ms));
+const ICON={
+ spin:'<svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="14" fill="none" stroke="var(--line)" stroke-width="4"/><path class="spin" d="M18 4a14 14 0 0 1 14 14" fill="none" stroke="var(--acc)" stroke-width="4" stroke-linecap="round"/></svg>',
+ ok:'<svg class="pop" viewBox="0 0 36 36"><circle cx="18" cy="18" r="16" fill="var(--ok)"/><path d="M11 18.5l5 5 9-10" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+ bad:'<svg class="pop" viewBox="0 0 36 36"><circle cx="18" cy="18" r="16" fill="var(--bad)"/><path d="M12.5 12.5l11 11M23.5 12.5l-11 11" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/></svg>'
+};
+function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id));scrollTo({top:0,behavior:rm?'auto':'smooth'})}
+async function type(el,txt){el.classList.add('caret');for(let i=1;i<=txt.length;i++){el.textContent=txt.slice(0,i);await sleep(14)}el.classList.remove('caret')}
+let running=false;
+async function run(){
+ if(running)return;running=true;
+ show('s-install');
+ const ol=$('steps');ol.innerHTML='';$('sum').hidden=true;
+ $('tot').textContent=steps.length;setP(0);
+ await sleep(900);
+ for(let i=0;i<steps.length;i++){
+  const s=steps[i];$('cur').textContent=i+1;
+  $('eta').textContent=busy[i%busy.length];
+  const li=document.createElement('li');li.className='step';
+  li.innerHTML='<div class="st">'+ICON.spin+'</div><div class="ttl"></div><span class="tag">Bezig…</span><div class="msg"></div>';
+  li.querySelector('.ttl').textContent=s.t;
+  ol.appendChild(li);li.scrollIntoView({block:'nearest',behavior:rm?'auto':'smooth'});
+  await sleep(1300+Math.random()*900);
+  li.querySelector('.st').innerHTML=s.ok?ICON.ok:ICON.bad;
+  li.classList.add(s.ok?'ok':'bad');
+  const tag=li.querySelector('.tag');tag.className='tag '+(s.ok?'ok':'bad');tag.textContent=s.ok?'Geslaagd':'Mislukt';
+  await type(li.querySelector('.msg'),s.m);
+  setP(Math.round((i+1)/steps.length*100));
+  $('eta').textContent=etas[i%etas.length];
+  await sleep(500);
+ }
+ const fails=steps.filter(s=>!s.ok).length;
+ $('eta').textContent='Update voltooid';
+ $('sumT').textContent='Sam is bijgewerkt naar versie 31';
+ $('sumP').textContent=(steps.length-fails)+' stappen geslaagd, '+fails+' mislukt. Het systeem werkt, maar niet altijd zoals verwacht. Dat was in versie 30 ook al zo.';
+ $('sum').hidden=false;$('sum').scrollIntoView({block:'nearest',behavior:rm?'auto':'smooth'});
+ confetti();running=false;
+}
+function setP(p){$('fill').style.width=p+'%';$('pct').textContent=p+'%';$('bar').setAttribute('aria-valuenow',p)}
+const laters=["Helaas, verouderen kan niet worden uitgesteld.","Nog steeds nee. Moeder Natuur heeft geen snooze-knop.","Dit systeem update automatisch om middernacht. Weerstand is zinloos."];
+let ln=0;
+$('later').addEventListener('click',()=>{$('toast').textContent=laters[ln%laters.length];ln++;if(ln>=3){$('later').textContent='Oké, installeer dan maar'; $('later').onclick=run}});
+$('go').addEventListener('click',run);
+$('notesBtn').addEventListener('click',()=>{show('s-notes');setTimeout(confetti,400)});
+$('again').addEventListener('click',()=>{ln=0;$('toast').textContent='';$('later').textContent='Herinner me volgend jaar';$('later').onclick=null;show('s-intro')});
+
+/* confetti */
+const cv=$('cf'),cx=cv.getContext('2d');let parts=[],raf=0;
+function confetti(){
+ if(rm)return;
+ const d=devicePixelRatio||1;cv.width=innerWidth*d;cv.height=innerHeight*d;cx.setTransform(d,0,0,d,0,0);
+ const cols=['#ffd23f','#ff6b4a','#4fd1c5','#3ddc97','#ffffff'];
+ for(let i=0;i<140;i++)parts.push({x:Math.random()*innerWidth,y:-20-Math.random()*innerHeight*.5,vx:(Math.random()-.5)*2,vy:2+Math.random()*3,r:Math.random()*6.28,vr:(Math.random()-.5)*.2,w:6+Math.random()*6,h:4+Math.random()*6,c:cols[i%cols.length]});
+ if(!raf)tick();
+}
+function tick(){
+ cx.clearRect(0,0,innerWidth,innerHeight);
+ parts=parts.filter(p=>p.y<innerHeight+30);
+ for(const p of parts){p.x+=p.vx;p.y+=p.vy;p.r+=p.vr;cx.save();cx.translate(p.x,p.y);cx.rotate(p.r);cx.fillStyle=p.c;cx.fillRect(-p.w/2,-p.h/2,p.w,p.h);cx.restore()}
+ raf=parts.length?requestAnimationFrame(tick):0;
+}
+}
+</script>
+</body>
+</html>
